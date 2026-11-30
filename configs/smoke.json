@@ -1,0 +1,39 @@
+{
+  "backend": "toy",
+  "seed": 0,
+  "env": {"n_scenes": 10, "tasks_per_scene": 8, "obs_noise": 0.25},
+  "labeler": {"noise": 0.05},
+  "learner": {"lr": 0.03, "temperature": 1.0, "stop_bias_init": -4.0, "batch_size": 64},
+  "budget": {"kind": "units", "amount": 4000, "grad_steps": 200},
+  "label_temperature": 0.03,
+  "outcome": {"r_m": 0.18, "phi_deg": 30.0},
+  "diagnostics": {"lost_k": 3, "vis_thr": 0.05},
+  "splits": {"teaching_frac": 0.3},
+  "probes": {"teaching": 40, "eval": 250, "test": 200},
+  "pretrain": {
+    "seeds": [0, 1, 2, 3, 4],
+    "recipes": [{"stop_weight": 0.1}, {"stop_weight": 1.0}],
+    "checkpoints": [1000, 4000, 12000],
+    "chunk_units": 1000
+  },
+  "study0": {
+    "annotation_frames": 150, "kappa_min": 0.6,
+    "aa_snapshots": 6, "aa_seeds": 3,
+    "pc_per_type": 8, "pc_lessons": ["L2", "L3"], "pc_reps": 2,
+    "nc_snapshots": 6, "nc_reps": 1
+  },
+  "study1": {
+    "lessons": ["L0", "L1", "L2", "L3"],
+    "per_mode": 4, "min_per_mode": 2, "reps": 1,
+    "primary_contrasts": [
+      {"a": "L3", "b": "L2", "m1": "reached_no_stop", "m2": "never_reached"},
+      {"a": "L1", "b": "L2", "m1": "lost_target", "m2": "never_reached"}
+    ]
+  },
+  "study2": {
+    "seeds": 4, "rounds": 3, "init_units": 4000, "oracle_seeds": 2,
+    "arms": ["diagnosis", "best_fixed", "uniform", "L0_only", "lp_bandit"]
+  },
+  "study3": {"n_starts": 8, "reps": 1, "simulate": true, "shift": {"obs_noise_mult": 2.0, "action_noise": [0.03, 4.0]}},
+  "analysis": {"alpha": 0.05, "delta_min": 0.05, "n_boot": 500, "n_perm": 2000}
+}

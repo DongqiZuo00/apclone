@@ -1,0 +1,55 @@
+{
+  "_comment": "TEMPLATE, untested. Fill the paths and model names, then run on a CUDA machine with the E3VS-Bench environment installed. env.env_config mirrors the keys Environment3D reads (see docs/E3VS_INTERFACE.md); copy the values from e3vs/configs/<model>/single_frame.yaml in the E3VS-Bench repo.",
+  "backend": "e3vs",
+  "seed": 0,
+  "env": {
+    "repo_path": "/path/to/E3VS-BENCH",
+    "dataset_dir": "/path/to/E3VS-BENCH/dataset",
+    "max_steps": 25,
+    "compute_iou": true,
+    "env_config": {
+      "action_coordinate": "camera",
+      "available_actions": ["move_forward", "move_backward", "move_up", "move_down", "move_left", "move_right",
+                            "turn_left", "turn_right", "look_up", "look_down", "stop"],
+      "image_width": 512,
+      "image_height": 512,
+      "action_step_size": 0.25,
+      "rotation_step_size": 30.0,
+      "fov_degree": 90.0,
+      "gs_path": "/data/3DGS/scannetpp_v2_mcmc_1.5M_3dgs/{scene_id}/ckpts/point_cloud_30000.ply",
+      "instance_ply": "/data/ScanNetPP/instance_ply/{scene_id}_instance.ply"
+    }
+  },
+  "labeler": {"model_name": "<frozen VLM probe, a different family from the policy>", "visibility_weight": 0.3},
+  "learner": {"model_name": "<3-8B open VLM>", "lora_r": 16, "lora_alpha": 32, "lr": 1e-4, "batch_size": 4},
+  "budget": {"kind": "units", "amount": 3000, "grad_steps": 100},
+  "label_temperature": 0.05,
+  "outcome": {"r_m": 0.35, "phi_deg": 35.0},
+  "diagnostics": {"lost_k": 3, "vis_thr": 0.1},
+  "splits": {"teaching_frac": 0.3},
+  "probes": {"teaching": 60, "eval": 200, "test": 200},
+  "pretrain": {
+    "seeds": [0, 1, 2],
+    "recipes": [{}],
+    "checkpoints": [3000, 9000, 18000],
+    "chunk_units": 3000
+  },
+  "study0": {
+    "annotation_frames": 300, "kappa_min": 0.6,
+    "aa_snapshots": 10, "aa_seeds": 4,
+    "pc_per_type": 5, "pc_lessons": ["L2", "L3"], "pc_reps": 2,
+    "nc_snapshots": 10, "nc_reps": 2
+  },
+  "study1": {
+    "lessons": ["L0", "L1", "L2", "L3"],
+    "per_mode": 16, "min_per_mode": 5, "reps": 2,
+    "primary_contrasts": [
+      {"a": "L3", "b": "L2", "m1": "reached_no_stop", "m2": "never_reached"},
+      {"a": "L1", "b": "L2", "m1": "lost_target", "m2": "never_reached"}
+    ]
+  },
+  "study2": {"seeds": 8, "rounds": 8, "init_units": 6000, "oracle_seeds": 4,
+             "arms": ["diagnosis", "best_fixed", "uniform", "L0_only", "lp_bandit"]},
+  "study3": {"n_starts": 36, "reps": 2, "simulate": false, "filled_sheet": null},
+  "analysis": {"alpha": 0.05, "delta_min": 0.05, "n_boot": 2000, "n_perm": 5000}
+}
