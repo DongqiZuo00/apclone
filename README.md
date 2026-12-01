@@ -16,6 +16,10 @@ same probes.
 > Study 3（真机协议，H4）。本地验证使用纯 numpy 的玩具环境；E3VS-Bench 与 VLM 后端是
 > 接口一致的适配层，需要 GPU 和受限数据，尚未运行验证。
 
+> **Current design:** this README mostly describes an earlier toy and E3VS
+> pipeline. The current methodology and status, and corrections to this README, are in
+> **[docs/METHODOLOGY.md](docs/METHODOLOGY.md)**. 当前的方法论、进展和对本页的更正见该文档。
+
 ## What maps to what
 
 | Study | Question | Hypothesis | Code | Output |
